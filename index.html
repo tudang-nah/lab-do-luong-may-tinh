@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Lab ảo EE3017</title>
+<meta name="description" content="Web mô phỏng 4 bài thí nghiệm EE3017: PLC S7-1200, S7-200, lò nhiệt Modbus TCP, card USB điều khiển động cơ.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a1c);--ink:light-dark(#0d2023,#e8f1f0);--sub:light-dark(#4a5f62,#a3b8b8);--pet:light-dark(#00646e,#0b7f8a);--petd:light-dark(#004b53,#06343a);--line:light-dark(#c3d0d0,#2e4a4d);--fill:light-dark(#edf3f2,#13282b);--hot:light-dark(#d43d0b,#ff7a45);--ok:light-dark(#127a3a,#58cf85);--kit:light-dark(#f4f4ef,#d9dcd6);--c1:light-dark(#00646e,#45c3cf);--c2:light-dark(#d43d0b,#ff8a5b);--c3:light-dark(#8a5a00,#e8b13d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+h1,h2,h3{line-height:1.1;margin:0}h2{font-size:24px}h3{font-size:18px}
+p{margin:.4em 0;max-width:70ch}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,input[type=number],input[type=text]{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:0 12px}
+button{cursor:pointer;font-weight:600}button:hover{border-color:var(--pet)}button.p{background:var(--pet);color:#fff;border-color:var(--pet)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{accent-color:var(--pet);width:100%;height:32px}
+.scroll{overflow-x:auto}[hidden]{display:none!important}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--petd);color:#fff}header .in{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;padding-top:14px}
+header h1{font-size:32px;padding-bottom:12px}nav{display:flex;overflow-x:auto;flex:1}nav button{flex:none;background:none;border:0;border-radius:6px 6px 0 0;color:#d5e8ea;text-align:left;padding:8px 14px;line-height:1.2;font-weight:500}nav button b{display:block;font-size:17px;font-weight:700}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.bar{padding-block:12px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.bar .sp{margin-left:auto}
+.sw{display:inline-flex;gap:8px;align-items:center}.sw i{width:12px;height:12px;border-radius:50%;background:#8a9a9b}.sw[aria-pressed=true] i{background:#19b355;box-shadow:0 0 0 3px #19b35544}
+#goal{margin:0 0 10px;max-width:85ch}
+</style>
+<header><div class="in"><h1>Lab ảo EE3017</h1><nav role="tablist" id="tabs"></nav></div></header>
+<div class="in"><div class="bar"><select id="exp" aria-label="Chọn thí nghiệm"></select>
+<button class="sw" id="pw"><i></i>Nguồn kit</button><button class="sw" id="rn"><i></i>PLC RUN</button><button class="sw" id="hold" aria-pressed="false"><i></i>Giữ nút</button>
+<button id="rnd">Bốc thăm đề HK222</button><button id="tmr" hidden title="Bấm để tắt đồng hồ"></button><span class="row sp"><button id="auto">Cắm dây mẫu</button><button id="undo">Hoàn tác</button><button id="clr">Rút hết dây</button></span></div>
+<p id="goal"></p></div>
+<style>
+#kitw{background:var(--fill);border-block:1px solid var(--line)}#kitw .scroll{padding-block:12px}
+#kit{display:block;width:100%;min-width:740px;height:auto;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
+#kit text{font-family:Barlow,"Segoe UI",Arial,sans-serif;fill:#14282b;font-size:15px;font-weight:600}
+#kit .z{fill:var(--kit);stroke:#2b3d40;stroke-width:2}#kit .t{font-size:17px;font-weight:700}#kit .s{font-size:13.5px;font-weight:500}
+#kit .lb{paint-order:stroke;stroke:#f4f4ef;stroke-width:4px;stroke-linejoin:round;text-anchor:middle;pointer-events:none}
+#kit .m{text-anchor:middle}#kit .w{fill:#fff}
+#kit .j{cursor:pointer;outline:none}#kit .j .r{stroke:#1a2a2c;stroke-width:1.5}#kit .j:hover .r,#kit .j:focus-visible .r{stroke:#d43d0b;stroke-width:4}#kit .j.sel .r{stroke:#d43d0b;stroke-width:5}
+#kit .wr{fill:none;stroke-width:5;stroke-linecap:round;opacity:.88;cursor:pointer}#kit .wr:hover{stroke-width:8;opacity:1}
+#kit .b{cursor:pointer;outline:none}#kit .b:focus-visible circle,#kit .b:focus-visible rect{stroke:#d43d0b;stroke-width:4}
+.hint{font-size:14px;color:var(--sub);margin:0 0 10px}
+</style>
+<div id="kitw"><div class="in"><div class="scroll"><svg id="kit" role="group" aria-label="Panel thí nghiệm"></svg></div>
+<p class="hint" id="hint"></p></div></div>
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:28px;padding-block:24px}@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-block:10px}.f label{font-size:14px;color:var(--sub);display:block}.f input,.f select,.f button{width:100%}
+.ch{width:100%;height:250px;display:block;margin-top:8px}.ch text{font-size:13px;fill:var(--sub)}
+.big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1}.kv{display:flex;flex-wrap:wrap;gap:8px 28px;margin-block:8px}.kv span{font-size:14px;color:var(--sub);display:block}
+pre,textarea{font:14px/1.45 ui-monospace,Consolas,monospace}pre{margin:6px 0;background:var(--fill);padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{width:100%;height:300px;background:var(--fill);border:1px solid var(--line);border-radius:4px;padding:10px;white-space:pre;overflow:auto}
+#tests{list-style:none;padding:0;margin:10px 0 20px}#tests li{padding:7px 0 7px 32px;position:relative;border-bottom:1px solid var(--line)}#tests li::before{content:"";position:absolute;left:2px;top:9px;width:18px;height:18px;border:2px solid var(--sub);border-radius:50%}#tests li.ok::before{background:var(--ok);border-color:var(--ok)}#tests li.ok::after{content:"";position:absolute;left:8.5px;top:12px;width:5px;height:9px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(42deg)}
+#log{list-style:none;margin:8px 0 0;padding:0;font-size:15px}#log li{padding:5px 0;border-bottom:1px solid var(--line)}#log .e{color:var(--hot);font-weight:600}
+details{border-top:1px solid var(--line);margin-top:16px}summary{cursor:pointer;font-weight:600;padding:12px 0}
+#wt{width:100%;border-collapse:collapse;font-size:15px}#wt td{padding:5px 8px 5px 0;border-bottom:1px solid var(--line)}#wt .ok{color:var(--ok);font-weight:600}
+.lt{display:inline-block;width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--fill)}.lts{display:flex;gap:28px;align-items:center;margin-block:10px;flex-wrap:wrap}.lts>div{display:flex;gap:8px;align-items:center}
+</style>
+<main class="in cols"><section id="side" aria-label="Màn hình máy tính"></section>
+<section><h2>Bài kiểm tra</h2><ul id="tests"></ul><h3>Nhật ký</h3><ul id="log" aria-live="polite"></ul>
+<details id="wd"><summary id="wn"></summary><table id="wt"><tbody></tbody></table></details></section></main>
+<style>
+#soft{background:var(--petd);color:#fff;padding-block:32px;margin-top:12px}#soft table{width:100%;border-collapse:collapse;margin-top:14px}#soft th{text-align:left;font-weight:600;color:#a9d3d7}#soft td,#soft th{padding:9px 14px 9px 0;border-bottom:1px solid #ffffff30;vertical-align:top}#soft td:first-child{font-weight:700}
+#soft p{color:#d5e8ea}
+@media(max-width:600px){#soft thead{display:none}#soft tr{display:grid;padding-block:10px;border-bottom:1px solid #ffffff30}#soft td{border:0;padding:2px 0}#soft td:nth-child(n+2)::before{content:attr(data-l) ": ";color:#a9d3d7}}
+</style>
+<section id="soft"><div class="in"><h2>Phần mềm cần cho lab thật</h2><table><thead><tr><th>Bài</th><th>Lập trình</th><th>Máy tính, giao tiếp</th><th>Thử ở nhà</th></tr></thead><tbody id="sw"></tbody></table>
+<h3 style="margin-top:26px">Web này mô phỏng tới đâu</h3>
+<p>Bài 1 chạy mã SCL và Bài 2 chạy mã STL trong ô chương trình, sửa được. Hai trình chạy này do web tự viết, chỉ hỗ trợ các lệnh thường dùng, nên vẫn phải biên dịch lại trong TIA Portal và Micro/WIN. Bài 3 và 4 chạy bản JavaScript của chương trình mẫu, không đọc file C#. Lò nhiệt và động cơ dùng tham số giả định, nên Kp, Ti, Td trên kit thật phải đo lại. Vị trí lỗ cắm vẽ theo hình tài liệu, có sắp xếp lại cho dễ nhìn.</p></div></section>
+<script src="stl.js"></script><script src="programs.js"></script><script src="scl.js"></script><script src="scl_mau.js"></script><script src="models.js"></script><script src="app.js"></script>
+</body></html>
